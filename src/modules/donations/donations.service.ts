@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { env } from '../../shared/config/env';
+import { buildN8nHeaders } from '../../shared/n8n/n8n-headers';
 import { TIER_AMOUNTS } from './donations.types';
 import type { Donation, DonationTier, DonationView } from './donations.types';
 import { PAYMENT_GATEWAY } from './payment-gateway.interface';
@@ -186,7 +187,7 @@ export class DonationsService {
     try {
       await fetch(env.donationsN8nWebhookUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: buildN8nHeaders(),
         body: JSON.stringify({
           donationId: donation.id,
           tier: donation.tier,
