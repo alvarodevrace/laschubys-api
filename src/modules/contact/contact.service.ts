@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { SupabaseService } from '../supabase/supabase.service';
 import { env } from '../../shared/config/env';
+import { buildN8nHeaders } from '../../shared/n8n/n8n-headers';
 import { CreateContactDto } from './dto/create-contact.dto';
 
 @Injectable()
@@ -35,7 +36,7 @@ export class ContactService {
     try {
       await fetch(env.n8nWebhookUrl!, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: buildN8nHeaders(),
         body: JSON.stringify({
           source: 'laschubys-contact',
           name: dto.name,
