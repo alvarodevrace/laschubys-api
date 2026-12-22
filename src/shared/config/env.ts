@@ -29,6 +29,7 @@ export const env = {
   supabaseAnonKey: required('SUPABASE_ANON_KEY'),
   sentryDsn: process.env['SENTRY_DSN'] ?? '',
   n8nWebhookUrl: process.env['N8N_WEBHOOK_URL'] ?? '',
+  n8nWebhookSecret: process.env['N8N_WEBHOOK_SECRET'] ?? '',
   adminEmail: process.env['ADMIN_EMAIL'] ?? 'adminchuby@laschubys.com',
   // --- "Invítame un Churu" (Sprint 2): PayPal + notification webhook ---
   // PAYPAL_MODE: 'sandbox' | 'live' | 'disabled'. Anything other than 'disabled'

@@ -1,6 +1,8 @@
 import { UnauthorizedException } from '@nestjs/common';
 import { DonationsService } from './donations.service';
 import { InMemoryDonationsRepository } from './in-memory-donations.repository';
+import { env } from '../../shared/config/env';
+import { N8N_WEBHOOK_SECRET_HEADER } from '../../shared/n8n/n8n-headers';
 import type { Donation } from './donations.types';
 import type { PaymentGateway, PaymentOrder } from './payment-gateway.interface';
 
@@ -96,6 +98,42 @@ describe('DonationsService', () => {
       // n8n fire-and-forget fired.
       await new Promise((resolve) => setTimeout(resolve, 10));
       expect(fetchMock).toHaveBeenCalled();
+    });
+  });
+
+  describe('n8n shared secret header', () => {
+    const originalSecret = env.n8nWebhookSecret;
+
+    afterEach(() => {
+      env.n8nWebhookSecret = originalSecret;
+    });
+
+    async function captureAndGetHeaders(): Promise<Record<string, string>> {
+      await seedPending('donation-1');
+      gateway.capture.mockResolvedValue({
+        status: 'COMPLETED',
+        gatewayRef: 'CAP-1',
+        donationId: 'donation-1',
+      });
+      await service.capture({ orderId: 'ORDER-1' });
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      return fetchMock.mock.calls[0][1].headers;
+    }
+
+    it('sends the shared secret header when the secret is set', async () => {
+      env.n8nWebhookSecret = 'test-secret';
+
+      const headers = await captureAndGetHeaders();
+
+      expect(headers[N8N_WEBHOOK_SECRET_HEADER]).toBe('test-secret');
+    });
+
+    it('omits the shared secret header when the secret is empty', async () => {
+      env.n8nWebhookSecret = '';
+
+      const headers = await captureAndGetHeaders();
+
+      expect(headers).not.toHaveProperty(N8N_WEBHOOK_SECRET_HEADER);
     });
   });
 
