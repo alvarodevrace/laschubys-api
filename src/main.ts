@@ -7,6 +7,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { env } from './shared/config/env';
 import { ApiExceptionFilter } from './shared/http/api-exception.filter';
+import { createCorsOptionsDelegate } from './shared/http/cors-options';
 import { CsrfService } from './shared/csrf/csrf.service';
 import type { Request, Response } from 'express';
 
@@ -38,12 +39,7 @@ async function bootstrap() {
     }),
   );
 
-  app.enableCors({
-    origin: env.allowedOrigins,
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
-  });
+  app.enableCors(createCorsOptionsDelegate(env.allowedOrigins));
 
   // CSRF double-submit cookie: ensure every request has a csrf-token cookie
   const csrfService = app.get(CsrfService);
