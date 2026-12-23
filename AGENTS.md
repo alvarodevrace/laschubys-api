@@ -1,7 +1,7 @@
 # AGENTS.md — Las Chubys Backend
 
-> Instrucciones de proyecto para opencode (Alvaro2.0) operando en `LasChubys-Back`.
-> Lee siempre `../../AGENTS.md` (reglas absolutas del workspace), `../../vault/laschubys/00-Index/INDEX.md` y `../../vault/INFRA-GLOBAL.md` antes de este archivo.
+> Instrucciones de proyecto para agentes de código que operan en `LasChubys-Back`.
+> Lee siempre `../../vault/laschubys/00-Index/INDEX.md` y `../../vault/INFRA-GLOBAL.md` antes de este archivo.
 
 ## Proyecto
 
@@ -16,16 +16,16 @@
 
 ## Agentes que operan aquí
 
-| Agente     | Rol en este proyecto                                                         |
-| ---------- | ---------------------------------------------------------------------------- |
-| KIMI-TRIN  | Orquestador. Abre/mergea PRs, coordina QA, nunca aprueba su propio PR.       |
-| KIMI-PIXEL | Dueño del código NestJS. Implementa módulos, servicios, DTOs, guards.        |
-| KIMI-LINK  | Integra workflows de n8n cuando el backend expone webhooks o consume APIs.   |
-| KIMI-NOVA  | QA: tests unitarios/e2e, typecheck, build. Nunca modifica código productivo. |
+| Agente | Rol en este proyecto                                                         |
+| ------ | ---------------------------------------------------------------------------- |
+| KIMICO | Orquestador. Abre PRs y coordina QA; nunca aprueba ni mergea.                |
+| worker | Dueño del código NestJS. Implementa módulos, servicios, DTOs, guards.        |
+| n8n    | Integra workflows de n8n cuando el backend expone webhooks o consume APIs.   |
+| qa     | QA: tests unitarios/e2e, typecheck, build. Nunca modifica código productivo. |
 
 ## Stack y convenciones técnicas
 
-- NestJS 11 con Fastify adapter si está configurado; de lo contrario, seguir el adapter actual.
+- NestJS 11 con el adapter Express (`@nestjs/platform-express`).
 - Módulos por dominio bajo `src/modules/`.
 - DTOs con `class-validator` + `class-transformer`.
 - Auth vía Supabase Auth / tokens de sesión; guards validan sesión contra Supabase.
@@ -54,29 +54,28 @@ bun run build
 rama feature (feature/LCH-N-nombre) → commits locales → build/test OK
 → push feature/LCH-N-nombre
 → PR feature → develop
-→ NOVA QA pass + CI verde
+→ QA pass (`qa`) + CI verde
 → Álvaro aprueba → merge a develop
 → PR develop → main
 → Álvaro aprueba → merge → deploy Dokploy
 ```
 
 - Nunca push directo a `main` ni `develop`.
-- Nunca merge a `develop` sin QA de NOVA.
+- Nunca merge a `develop` sin QA del agente `qa`.
 - Nombres de rama: `feature/LCH-N-nombre-corto`.
-- TRIN nunca aprueba su propio PR; solo Álvaro aprueba.
+- KIMICO nunca aprueba su propio PR; solo Álvaro aprueba.
 
 ## Reglas de frontera
 
-- PIXEL no modifica schema de Supabase sin seguir `Protocol RX` de `../../agents/KIMI-AGENTS.md`.
-- LINK no toca lógica de negocio; solo integraciones n8n/webhooks.
-- NOVA solo reporta; si encuentra bug, crea ticket/comentario y asigna a PIXEL.
-- Cambios RLS/RPC críticos requieren pre-mortem y aprobación de TRIN/Álvaro.
+- `worker` no modifica schema de Supabase sin seguir el Protocolo RX (diseño, pre-mortem de 3 escenarios de fallo y contrato de verificación, antes de ejecutar).
+- `n8n` no toca lógica de negocio; solo integraciones n8n/webhooks.
+- `qa` solo reporta; los bugs los corrige `worker`.
+- Cambios RLS/RPC críticos requieren pre-mortem y aprobación de Álvaro.
 
 ## Ritual de cierre
 
 1. Crear dump en `../../vault/laschubys/temp/YYYY-MM-DD-<AGENTE>.md`.
 2. Migrar memorias relevantes de Engram a `../../vault/laschubys/10-Log/LOG.md` o `../../vault/laschubys/20-Tech/decisions/`.
-3. Comentar ticket en Planka y mover a Done si aplica.
 
 ## Memoria del proyecto
 
